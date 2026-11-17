@@ -172,6 +172,13 @@ frozen v1 protocol in [`docs/SERVE_PROTOCOL.md`](docs/SERVE_PROTOCOL.md). A
 live end-to-end check against a running daemon:
 `cargo run -p smith-cli --example serve_smoke`.
 
+A browser-based admin panel lives in its own repo:
+[`smith-console`](https://github.com/samgwise/smith-console) — a
+backend-for-frontend speaking the same frozen v1 protocol (sessions
+dashboard, live transcripts, approvals and clearance decisions, fleet and
+metrics pages). The UI stack stays out of this repo by design; the protocol
+document is the entire contract between them.
+
 Default posture: loopback bind, bearer token in `~/.smith/serve-token`.
 For a remote daemon, serve TLS and pin the certificate on the clients:
 

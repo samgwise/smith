@@ -112,6 +112,20 @@ flowchart LR
   per-session scoped git tokens minted in-process and delivered via
   `WorkspaceSource.token` — the token broker as a function; `smith:`
   repo references in spawns.
+- **M18 — the web console.** *Done* (its own repo,
+  `github.com/samgwise/smith-console`). A browser-based admin panel as a
+  **separate backend-for-frontend project** speaking the frozen v1 protocol
+  and nothing else: axum + askama server-rendered HTML with vendored
+  htmx/Alpine (no npm/node toolchain), an operator password → session
+  cookie + CSRF for auth, and the daemon token held server-side only. It
+  covers the operator surfaces: a sessions dashboard (polled table with
+  lease state), the live transcript (the daemon's SSE stream proxied
+  verbatim with `?since=` replay, rendered by a vanilla EventSource), the
+  approval modal (first-decision-wins) and egress-clearance decisions, the
+  fleet page (enrolment-token issue, worker revoke, hosted repos) and the
+  metrics page (the Prometheus text as a table). The point of the seam: UI
+  stack choices never bleed into smith, and a future serialisation change
+  is a console-side re-implementation, not an API break.
 
 ## Decisions: settled and left open (arc record)
 
@@ -133,12 +147,12 @@ flowchart LR
 - **Observability.** *Settled from the first worker.* Prometheus text
   format, hand-rolled (exec duration, queue wait, lease churn, judge
   verdicts, clearance denials).
-- **Repo topology for materialisation.** *Still open — the arc's one
-  genuine leftover; leaning self-hosted Forgejo co-located with the cloud
-  daemon behind WireGuard.* How workers authenticate (deploy keys scoped
-  per workspace vs a forge token broker on the controller) is sketched in
-  `docs/CLOUD_DEPLOYMENT.md`. Workers hold repo creds as-is today; nothing
-  in the mesh forced the decision.
+- **Repo topology for materialisation.** *Settled at M17.* The controller
+  hosts git itself (the forge; per-session scoped tokens minted
+  in-process) — no second forge service. External forges remain supported
+  for worker-mode sources via `WorkspaceSource.token_env`; workers hold
+  repo creds as-is there. See `docs/CLOUD_DEPLOYMENT.md`'s Credentials
+  section.
 - **Multi-tenancy.** *Left open by design.* Single-org (us) first;
   quotas/auth-zones/per-orchestration cost accounting later.
 

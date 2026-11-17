@@ -122,7 +122,11 @@ In the order ranked when this posture was discussed:
    round trips) and whether anything needs batching.
 4. **Client identity.** One shared daemon bearer token today; per-client
    tokens and a who-did-what audit before the daemon is more than
-   single-operator.
+   single-operator. The browser surface already has a per-operator shape:
+   the web console (`github.com/samgwise/smith-console`, M18) gates its
+   routes on an operator password → session cookie + CSRF, holding the
+   daemon token server-side. Its auth layer is the reference for any
+   smith-side per-client token design (read-only vs operator scopes).
 5. **Controller-only mode.** A config switch to disable the daemon's own
    podman local-executor sessions (a cloud node should not need a
    sandbox stack).
